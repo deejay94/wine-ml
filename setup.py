@@ -4,6 +4,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn import datasets
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
 
 sns.set_theme();
 
@@ -39,6 +41,33 @@ sns.relplot(x='flavanoids', y='target', hue='target_name', data=df)
 ### EDA
 sns.pairplot(df, hue="target_name")
 # plt.show()
+
+### train and test
+df_train, df_test = train_test_split(df, test_size=0.25)
+
+X_train = df_train.drop(columns=['target', 'target_name']).values
+y_train = df_train['target'].values
+
+# Show feature names to understand what each column represents
+# feature_names = df_train.drop(columns=['target', 'target_name']).columns
+# print(pd.DataFrame(X_train, columns=feature_names).head())
+
+### create the model
+model = LogisticRegression(max_iter=200)
+
+### train and test model
+Xt, Xv, yt, yv = train_test_split(X_train, y_train, test_size=0.25)
+
+### fit the model
+model.fit(Xt, yt)
+
+### predictions
+y_pred = model.predict(Xv)
+print(y_pred)
+print(y_pred == yv)
+print(np.mean(y_pred == yv))
+
+
 
 
 
