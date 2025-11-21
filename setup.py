@@ -72,8 +72,59 @@ model = LogisticRegression(max_iter=300)
 
 accuracies = cross_val_score(model, X_train, y_train, cv=5)
 
-print(accuracies)
-print(np.mean(accuracies))
+# print(accuracies)
+# print(np.mean(accuracies))
+
+### what are we getting wrong
+
+y_pred = cross_val_predict(model, X_train, y_train, cv=5)
+
+# print(y_pred)
+predicted_correctly = y_pred == y_train
+# print(predicted_correctly)
+# print(np.mean(predicted_correctly))
+print(~predicted_correctly)
+
+### create predictions dataframe
+
+df_predictions = df_train.copy()
+
+df_predictions['correct_predictions'] = predicted_correctly
+df_predictions['prediction'] = y_pred
+df_predictions["prediction_label"] = df_predictions["prediction"].map({0: 'class_0', 1: 'class_1', 2: 'class_2'})
+
+# Side-by-side plots: predictions vs actual
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+
+### Model predictions
+sns.scatterplot(x="alcohol", y="flavanoids", hue="prediction_label", data=df_predictions, ax=ax1)
+ax1.set_title("Model Predictions")
+ax1.legend(title="Predicted Wine quality")
+
+### Actual data
+sns.scatterplot(x="alcohol", y="flavanoids", hue="target_name", data=df_train, ax=ax2)
+ax2.set_title("Actual data")
+ax2.legend(title="Actual Wine quality")
+
+plt.tight_layout()
+# plt.show()
+
+### plot the incorrect predictions
+
+def plot_incorrect_predictions(df_predictions, x_axis_feature, y_axis_feature):
+    fig, axs = plt.subplots(2, 2, figsize=(10, 10))
+    axs = axs.flatten()
+    sns.scatterplot(x=x_axis_feature, y=y_axis_feature, hue="prediction_label", data=df_predictions, ax=axs[0])
+    sns.scatterplot(x=x_axis_feature, y=y_axis_feature, hue="target_name", data=df_predictions, ax=axs[1])
+    sns.scatterplot(x=x_axis_feature, y=y_axis_feature, hue="correct_predictions", data=df_predictions, ax=axs[2])
+    axs[3].set_visible(False)
+    plt.show()
+
+plot_incorrect_predictions(df_predictions, "alcohol", "flavanoids")
+
+
+
+
 
 
 
