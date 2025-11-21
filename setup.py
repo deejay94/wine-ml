@@ -4,7 +4,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn import datasets
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import train_test_split, cross_val_predict, cross_val_score
 from sklearn.linear_model import LogisticRegression
 
 sns.set_theme();
@@ -53,7 +53,7 @@ y_train = df_train['target'].values
 # print(pd.DataFrame(X_train, columns=feature_names).head())
 
 ### create the model
-model = LogisticRegression(max_iter=200)
+model = LogisticRegression(max_iter=300)
 
 ### train and test model
 Xt, Xv, yt, yv = train_test_split(X_train, y_train, test_size=0.25)
@@ -63,9 +63,17 @@ model.fit(Xt, yt)
 
 ### predictions
 y_pred = model.predict(Xv)
-print(y_pred)
-print(y_pred == yv)
-print(np.mean(y_pred == yv))
+# print(y_pred)
+# print(y_pred == yv)
+# print(np.mean(y_pred == yv))
+
+### evaluate model
+model = LogisticRegression(max_iter=300)
+
+accuracies = cross_val_score(model, X_train, y_train, cv=5)
+
+print(accuracies)
+print(np.mean(accuracies))
 
 
 
